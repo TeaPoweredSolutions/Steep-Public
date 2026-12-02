@@ -1,8 +1,8 @@
 # Steep release notes
 
-## 0.7.0 (2026-11-30)
+## 0.8.0 (2026-12-02)
 
-The first public release: a free **Time Limited Preview** that works until 2026-12-23. Steep shows Configuration Manager (MECM) teams what the MECM console doesn't: the devices, operating systems and applications that have quietly fallen through the cracks. This is everything Steep does today, page by page, in the order of the menu.
+The first public release: a free **Time Limited Preview** that works until 2026-12-23. Steep is a companion app for Configuration Manager (MECM). It shows each device's real patch level, the vulnerable applications in your environment and the health of every client, and gives you secure tools to fix what it finds. This is everything Steep does today, page by page, in the order of the menu.
 
 ### Overview
 
@@ -14,12 +14,12 @@ The first public release: a free **Time Limited Preview** that works until 2026-
 - **Client health**: whether every computer in AD is in MECM with a working client. Checks for no client, not discovered, not approved, blocked, obsolete or duplicate records, inactive clients, old policy and inventory, no client certificate, failed or old client health checks (ccmeval), no boundary group, a client version below production, failing update scans, failed update installations and .NET Framework update failures. Thresholds are configurable, with counters and a daily trend chart. **Investigate** opens the fix page for a problem.
 - **Client tools**: a page for each problem, with the devices that have it and the tools that fix it, plus the tools on their own. All of them sign in to devices with **Secure Client Access**: each device's own Windows LAPS password, read only when needed, never stored or logged, and reset by the device within minutes of the run.
     - **Secure Client Repair**: repairs BITS, WMI, the .NET Framework, the MECM client and the Windows Update Agent, least invasive first, up to the level you allow. Restarts happen only if you allow them, and Steep carries the repair on afterwards.
-    - **Secure Client Push**: installs, repairs or upgrades the MECM client like MECM's client push, but with LAPS instead of a global admin account.
+    - **Secure Client Push**: installs, repairs or upgrades the MECM client like MECM's client push, but with LAPS instead of a global admin account. Engineers pick from the ccmsetup command lines your Architects save for each site, for any domain or for one domain (for example a DMZ).
     - **Software update scan report**: the device's last software update scan as one page: scan source and catalog version, deployments, every update as Installed, Required or Missing, and why expected updates are missing.
     - **Software update patching report**: traces each software update deployment through the client's logs and gives each update's final status, with the log lines behind it and a zip of the logs.
     - **Trace hardware inventory**: follows a device's last inventory report from the client to the site database and says where it broke.
     - **Read OS details**, **Gather logs**, **Read installed MSI**, the MECM client actions (health check, machine policy, hardware inventory, update scan), and **Approve**, **Unapprove**, **Block** and **Unblock**.
-    - A history of every run, kept on the page and on the device.
+    - A history of every run, with filters, kept on the page and on the device. Each run's results open as a report page, including whether the LAPS password reset was confirmed in AD.
 
 ### Updates
 
@@ -40,7 +40,7 @@ The first public release: a free **Time Limited Preview** that works until 2026-
 
 - **Collectors**: when each collection runs, its last results, and **Collect now**.
 - **Connection accounts**: the accounts Steep uses, encrypted with Windows DPAPI and never shown, exported or logged. Steep checks each account in AD hourly and warns before it's locked out, disabled or expired.
-- **Connections**: MECM hierarchies (a read account, an optional write account and the site database), AD domains, the accounts for content source shares, and the vulnerability data sources.
+- **Connections**: MECM hierarchies (a read account, an optional write account and the site database), AD domains, the Source shares Steep may create content in (each with its own read and write accounts), and the vulnerability data sources. Steep checks its own access to each site database and names any view it can't read. Connections and accounts can be renamed at any time without losing anything.
 - **Client tools**: which accounts may read and reset LAPS passwords, fallback admin accounts, resetting the LAPS password after every use (on by default), whether LSA protection is on, and Automatic Secure Client Push for the OUs you choose (report only by default).
 - **Permissions**: Steep roles (Architect, Client Administrator, Application Administrator, Windows Updates Administrator, Reader) follow MECM's administrative users. A new install grants only Architects from MECM; an Architect turns on the others.
 - **Settings**: thresholds, retention, collection priority, the SUP/WSUS manager (a software update point sync on Patch Tuesday, timed for Microsoft's release), software metering, application packaging, the web console certificate, and the daily check for new Steep versions.
@@ -55,8 +55,8 @@ The first public release: a free **Time Limited Preview** that works until 2026-
 
 ### Installation and operations
 
-- **One PowerShell script** installs, upgrades or removes Steep as a Windows service. Steep brings its own .NET runtime, so nothing is installed machine-wide or shared with MECM. `-CertificateThumbprint` chooses the console's HTTPS certificate.
-- **Least privilege**: MECM *Read-only Analyst*, AD read, and SELECT on only the site database views Steep reads (`Grant-SteepSiteDatabaseRead_0.7.0.sql`; `Revoke-SteepSiteDatabaseRead_0.7.0.sql` removes it).
+- **One PowerShell script** installs, upgrades or removes Steep as a Windows service. Steep brings its own .NET runtime, so nothing is installed machine-wide or shared with MECM. `-CertificateThumbprint` chooses the console's HTTPS certificate. Before an upgrade changes the database, Steep keeps a copy of it.
+- **Least privilege**: MECM *Read-only Analyst*, AD read, and SELECT on only the site database views Steep reads (`Grant-SteepSiteDatabaseRead_0.8.0.sql`; `Revoke-SteepSiteDatabaseRead_0.8.0.sql` removes it). If a later version needs more views, the installer names them in red.
 - **Its own database** (SQLite): about 1.2 GB at 150,000 devices, 1.5 GB with software metering. Daily maintenance gives free space back to Windows and checks the database weekly.
 - **Customer-hosted**: nothing is sent to Tea Powered Solutions unless you send it, and the license is never checked online. Once a day Steep asks GitHub whether a newer version exists, sending nothing about your environment; you can turn this off.
 - **Trial mode** without a license: real counts and statuses, with OS, patch, CVE and device details hidden.

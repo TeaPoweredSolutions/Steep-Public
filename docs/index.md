@@ -2,11 +2,23 @@
 
 *by Tea Powered Solutions*
 
-**Steep shows Configuration Manager (MECM) teams what the MECM console doesn't: the devices, operating systems and applications that have quietly fallen through the cracks.**
+**Steep is a companion app for Configuration Manager (MECM). It shows each device's real patch level, the vulnerable applications in your environment and the health of every client, and gives you secure tools to fix what it finds.**
 
-MECM's software update compliance comes from WSUS scan results: "applicable" or "not applicable". Those results are often wrong. Steep combines MECM data with Active Directory and Microsoft's own release and security data. It rates each device by its OS build revision, which shows its real patch level.
+Steep downloads Microsoft's data on each monthly patch. It combines that with Active Directory and MECM discovery and hardware inventory to find each device's real patch level, so you get a truly accurate assessment of your patching compliance. MECM's reports, based on Windows Update Agent scan results, can count devices as compliant when they aren't. Steep fixes this so you can verify your patching activities and remove risk from your environment.
 
-Example: Windows 10 21H2 and Windows 10 Enterprise LTSC 2021 share build 19044. The console's "Operating System Build" column looks the same for both. Steep tells you the 21H2 device is a GA system that was left behind, not LTSC.
+Steep's **Patch compliance** dashboard lists every patch level in your environment with a device count. Each device is rated *Current*, *Within grace*, *Behind* or *Out of support*, and devices missing fixes for actively exploited CVEs are called out. Other dashboards show whether the latest Patch Tuesday update is synced and deployed for each OS, and which **out-of-band** releases are worth breaking your patch cycle for.
+
+Steep's **Application vulnerabilities** dashboard matches CVEs from NVD, CISA's known-exploited list and EPSS scores to MECM's installed software inventory. Steep shows one row per product version, with its CVEs and a device count. Steep saves you from having to work through a CSV with thousands of rows, one for each CVE on each device.
+
+Steep's **Client health** dashboard checks every computer in Active Directory against MECM: no client, not discovered, inactive, old inventory, failing update scans and more. Steep helps you find unhealthy clients and get them fixed so your management activities work.
+
+Steep's **Client tools** connect to devices remotely and run scripts that gather logs, trace hardware inventory, explain software update scans and installs, push the MECM client, and repair WMI, BITS, the .NET Framework, the Windows Update Agent and the MECM client.
+
+With Steep's **Secure Client Access**, the tools sign in with each device's own Windows LAPS password. Steep reads it only when a tool runs, never shows, logs or stores it, and the device resets it a few minutes later. **Secure Client Push** can install the client automatically on computers in the OUs you choose. With these two features, you can retire your global client push accounts and remove potential security risk from your environment.
+
+Steep's **Trends** charts track compliance, client health and vulnerabilities every day.
+
+Steep contains all the expected features of an enterprise app, including permissions management, activity and audit logging, a scope picker and Excel and CSV export on every dashboard, documentation, and an optional anonymous telemetry export.
 
 ---
 
@@ -15,14 +27,14 @@ Example: Windows 10 21H2 and Windows 10 Enterprise LTSC 2021 share build 19044. 
 ### Dashboards
 
 | Dashboard | What it shows / does |
-|---|---|
+| --- | --- |
 | **Patch compliance** | Every OS variant (product, edition, channel, build, revision) with device counts. Each device is *Current*, *Within grace*, *Behind* or *Out of support* against the latest Patch Tuesday release. Devices missing fixes for **actively exploited CVEs** are called out. Windows 10 ESU and hotpatch devices are rated correctly. |
 | **Update deployment** | For each OS family: whether the latest Patch Tuesday update is synced and deployed in MECM, and if not, the last one that was. |
-| **WSUS validation** | Patching dashboards are product aware and will show you operating system products that are not synced in your Software Update Point
+| **WSUS validation** | Patching dashboards are product aware and will show you operating system products that are not synced in your Software Update Point. |
 | **OOB alerts** | Every out-of-band and preview release since Patch Tuesday, the CVEs each is first to fix, and which ones justify breaking the normal patch cycle. |
 | **Client health** | Whether every computer in AD is in MECM with a working client: no client, not discovered, not approved, blocked, duplicate, inactive, old policy, old inventory, failing update scans, failed update installs and more. Thresholds are configurable. |
 | **Application vulnerabilities** | Vulnerable applications and installations, with CVEs from NVD, CISA's exploited list and EPSS scores. |
-| **Client tools** | Run automated agent repairs, diagnostics, or collect logs from systems
+| **Client tools** | Run automated agent repairs, diagnostics, or collect logs from systems. |
 | **Trends and Impact** | Daily charts of compliance, client health and vulnerabilities, and what Steep fixed or surfaced. |
 
 !!! info
@@ -35,7 +47,7 @@ Example: Windows 10 21H2 and Windows 10 Enterprise LTSC 2021 share build 19044. 
 - **Secure Client Repair** repairs BITS, WMI, the .NET Framework, the MECM client and the Windows Update Agent, least invasive first, up to the level you allow.
 
 | Tool | What it does |
-|---|---|
+| --- | --- |
 | **Read OS details** | Reads the Windows version, revision, edition and architecture, for devices MECM has no revision for. The dashboards use it at once. |
 | **Gather logs** | Brings back a zip of the device's troubleshooting logs: MECM client, Windows Update, CBS, setup and event logs. |
 | **Trace hardware inventory** | Follows a device's last inventory report from the client to the site database, and says where it broke. |
@@ -65,7 +77,7 @@ How each tool works: [client-tools.md](client-tools.md).
 Steep is **product aware**. It rates each device by what it actually is, not by what WUA scans report:
 
 | Steep reads | Why it matters |
-|---|---|
+| --- | --- |
 | **Type**: workstation or server | Different products, with their own release schedules and end-of-support dates. |
 | **Channel**: GA or LTSC/LTSB | The same build can be either. One may be out of support while the other still gets updates. |
 | **Edition**: Enterprise, Education, Pro and so on | Editions of the same release reach end of support at different times. |
@@ -85,6 +97,8 @@ MECM's compliance comes from the Windows Update Agent scanning against WSUS. It 
 - **A catalog that's behind can't see new updates.** If the software update point hasn't synced, the newest updates aren't in the catalog, so devices can't report them missing.
 - **Devices without a working client aren't counted.** Steep finds them through AD and can query their details to validate their level directly.
 - **Build numbers are shared.** Windows 10 21H2 and Windows 10 Enterprise LTSC 2021 are both build 19044, so the console's "Operating System Build" column can't tell them apart even if you're looking for it.
+
+See [Why MECM's update compliance can't be trusted](why-scan-compliance.md) for every reason, how each console view and report counts compliance, and the hidden minimum patch levels in Microsoft's updates.
 
 ### Application management
 

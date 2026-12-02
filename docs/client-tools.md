@@ -3,7 +3,7 @@
 Client tools work on devices directly, for the cases MECM can't handle by itself: a device with no client, a client that doesn't report, or logs MECM doesn't collect.
 
 | Tool | What it does |
-|---|---|
+| --- | --- |
 | **Read OS details** | Reads the Windows version, revision (UBR), edition and architecture, for devices MECM has no revision for. The dashboards use it at once. The client dashboards use values from MECM discovery/DDRs and hardware inventory and these values will be missing on the dashboard if the system does not have a working client or discovery data in MECM. |
 | **Gather logs** | Brings back a zip of the device's troubleshooting logs. |
 | **Trace hardware inventory** | Follows a device's last inventory report from the client to the site, and says where it broke. |
@@ -21,6 +21,10 @@ Client tools work on devices directly, for the cases MECM can't handle by itself
 ## The Client tools page
 
 **Clients → Client tools** lists every fix and tool. Choose one and click **Open**, or double-click it. **History** below the list shows every run.
+
+**History** shows the newest 50 runs. **Show** changes that to 25, 100, 250 or All. The filters under the column headings narrow it by when it started, tool, device, status and who started it; the limit applies after the filters, so it never hides a matching run. Runs are kept for 90 days, and times are shown on your computer's clock. In trial mode the device filter is off, because device names are hidden.
+
+Each run in the History links to its report: **View repair report** for a Secure Client Repair run, **View run details** for the other tools. The report shows how Steep signed in and what it did on the device, in order. After a sign-in with a Windows LAPS password, the History also shows **LAPS reset: confirmed**, **checking** or **not confirmed** (see [Checking the reset](#checking-the-reset)).
 
 - **Fixes** are grouped like the problems on Client health. Each shows how many devices in the current scope have that problem. Fixes with no affected devices are greyed out, but still open.
 - **Tools** each open a page where you name the devices to run on, with the tool's history.
@@ -42,7 +46,7 @@ A fix page shows:
 **Test** asks, from the Steep server and without signing in, whether each device answers on file sharing (TCP 445), which Secure Client Access needs. No ping is used.
 
 | Result | Meaning |
-|---|---|
+| --- | --- |
 | Reachable | File sharing answers. |
 | No file sharing | The device answers, but not on 445: a firewall. |
 | No answer | Off, away or blocked. |
@@ -56,11 +60,11 @@ A fix page shows:
 Client tools sign in to devices themselves. They're off until an Architect sets up at least one way to sign in:
 
 | Way to sign in | How it works |
-|---|---|
+| --- | --- |
 | **Each device's own Windows LAPS password** | Read from AD only when a tool needs it. By default, the device resets it within a few minutes of the run, and Steep also flags it as expired in AD. See [Why one password shouldn't open every device](why-secure-client-access.md). |
 | **Global local admin accounts**, such as your MECM client push accounts | For devices where you don't, or can't, use LAPS. |
 
-With both, Steep tries LAPS first, then each global account in turn.
+With both, Steep tries LAPS first, then each global account in turn. When it falls back to a global account, the run's messages say why LAPS wasn't used, which global account was tried, and whether it worked.
 
 - **Before any password is read**, Steep checks that the device answers on TCP 445. If it doesn't, the run stops: no password is read, and no account is used.
 - Steep never shows, logs or audits a password. It audits which account signed in, to which device, and why.
@@ -77,7 +81,7 @@ The rights each account needs are in [permissions.md](permissions.md#client-tool
 Configure → Client tools → **Verify access** signs in to one device, one way, and checks:
 
 | Check | What it proves |
-|---|---|
+| --- | --- |
 | File sharing (ADMIN$) | Steep can sign in over SMB and is an administrator. A test file is written and deleted. |
 | Service Control Manager | Steep may create services, which every tool needs. Nothing is created. |
 | WMI (Win32_OperatingSystem) | The quick path for Read OS details. Optional. |
@@ -91,12 +95,13 @@ Secure Client Access needs TCP 445 from the Steep server, a local administrator 
 ## Who can use it
 
 | Action | Who |
-|---|---|
+| --- | --- |
 | Set up Secure Client Access and the tools, Verify access, Automatic Secure Client Push settings | Steep Architects |
 | Run client tools and client actions, Secure Client Repair, download gathered logs and Microsoft's repair tools | Steep Client Administrators and Architects |
 | Read installed MSI | Steep Client Administrators and Architects, with Manage applications |
 | Automatic Secure Client Push's queue, and **Pause all automatic remediation** | Steep Client Administrators and Architects |
-| See run history, open scan and patching reports, export a scan report's updates | Anyone with Steep access |
+| See run history, open run, repair, scan and patching reports, export a scan report's updates | Anyone with Steep access |
+| **Check again** on a run report (the LAPS reset) | Steep Client Administrators and Architects |
 | Download a patching report's logs | Steep Client Administrators and Architects |
 
 A new install grants only Steep Architects from MECM. An Architect turns on Steep Client Administrators (from MECM's Operations Administrator role) on Configure → Permissions, or adds people by hand.
@@ -113,7 +118,7 @@ A new install grants only Steep Architects from MECM. An Architect turns on Stee
 ### Client actions
 
 | Action | What runs on the device | Offered on |
-|---|---|---|
+| --- | --- | --- |
 | **Run the client health check** | `CcmEval.exe`. The run shows the result and any check that failed. | Client health check, Inactive clients |
 | **Machine policy retrieval** | Machine Policy Retrieval and Evaluation Cycle | Client health check, Inactive clients, Hardware inventory, Software update scan, Install failures |
 | **Hardware inventory** | Hardware Inventory Cycle. **Full resync** sends everything, not only changes. | Hardware inventory |
@@ -130,7 +135,7 @@ A new install grants only Steep Architects from MECM. An Architect turns on Stee
 The **Client approval and blocking** page offers only the changes that apply:
 
 | The client is | Offered |
-|---|---|
+| --- | --- |
 | Not approved | **Approve**, **Block** |
 | Blocked | **Unblock**, then **Approve** if it's still not approved |
 | Approved | **Block**, **Unapprove** |
@@ -201,7 +206,7 @@ The report has:
 - **Windows Update install history**, with the error for any install that failed.
 
 | Status | Meaning |
-|---|---|
+| --- | --- |
 | Installed | The scan found it installed. |
 | Required | Missing, and deployed to the device. |
 | Missing | Missing, and not deployed to the device. |
@@ -234,7 +239,7 @@ The report has:
 - **Download the logs (zip).**
 
 | Status | Meaning |
-|---|---|
+| --- | --- |
 | Installed | Installed (after its restart, when one was needed). |
 | Installed, restart pending | Installed, waiting for a restart. |
 | Installation failed | The install failed or couldn't start. The error is shown in words. |
@@ -257,7 +262,7 @@ Repairs work on devices whose MECM client or Windows components are broken. They
 Each repair is a list of steps, least invasive first. Each step has a **level**:
 
 | Level | What it may do |
-|---|---|
+| --- | --- |
 | 0 | Diagnose: read only |
 | 1 | Restart or start a service |
 | 2 | Clear a cache or a queue of stuck work |
@@ -269,7 +274,7 @@ Each repair is a list of steps, least invasive first. Each step has a **level**:
 - Steps above your level don't run, but check whether they would have helped. The run lists them as **Needs a higher level**, with what they would do.
 
 | Run status | Meaning |
-|---|---|
+| --- | --- |
 | Succeeded | Fixed, nothing wrong, or diagnosed as asked. |
 | Not fixed | The repair ran but couldn't fix the problem: a cause outside the device, a failed step, or a higher level needed. |
 | Restart pending | Waiting for a restart. |
@@ -278,13 +283,24 @@ Each repair is a list of steps, least invasive first. Each step has a **level**:
 **On the device**, under `%windir%\Steep` (only administrators can write there):
 
 | File | Purpose |
-|---|---|
+| --- | --- |
 | `Repair\ledger.json` | The last 50 runs and every step. A run interrupted by a restart carries on after its last step. |
 | `Repair\running.lock` | Exists while a repair runs, so a second one waits. A stale lock is cleared by the next run. |
 | `Logs\SteepRepair.log` | What happened, in CMTrace format. Gather logs brings it back. |
 | `Backups\` | Anything a destructive step moved aside. |
 
 Before it imports anything, each run checks its PowerShell modules' SHA-256 against the copies Steep shipped. (The scripts aren't code-signed yet.)
+
+### The repair report
+
+**View repair report** in the History opens the run as a page:
+
+| Card | What it shows |
+| --- | --- |
+| **Summary** | The device, the repair, the level asked for and the level reached, the restart choices, start and end, how Steep signed in, the LAPS reset, and the result. |
+| **Why it ran** | The device's failing Client health checks **when the repair started**. Opened days later, it still shows why the repair ran. |
+| **Steps** | Every step by level: when it ran, what it does, its result and the evidence the device recorded. Steps above the level asked for show as **Needs a higher level**. |
+| **Steep agent and LAPS password** | What Steep, the device and AD did, in order, and the LAPS password's expiry before the run, after sign-out and after the reset. |
 
 ### Restarts
 
@@ -304,7 +320,7 @@ Defaults for automatic repairs are on Configure → Client tools → **Secure Cl
 For downloads that don't move: MECM content that never arrives, a client install stuck downloading, or a queue full of old jobs.
 
 | Level | Steps |
-|---|---|
+| --- | --- |
 | 0 · Diagnose | The BITS service and its startup type; every job in the queue, by state; the stuck ones |
 | 1 · Start BITS | Sets BITS back to Manual if disabled and starts it; resumes ccmsetup's download |
 | 2 · Cancel stuck downloads | Cancels MECM downloads in error, suspended, or not moving for a day (MECM retries them). Cancels other downloads in error or older than 7 days. Never cancels a download that's moving. |
@@ -327,7 +343,7 @@ For clients that don't work: no policy, not reporting, SMS Agent Host stopped or
 - **Maintenance windows**, and when each opens next.
 
 | Level | Steps |
-|---|---|
+| --- | --- |
 | 1 · Restart and switch back | Client services set back and started; provisioning mode off (never during a task sequence); the clock resynced if it's more than 5 minutes off; ccmsetup's download resumed; ccmeval and a machine policy request. Nothing is lost. |
 | 2 · Clear and reset | Stuck MECM downloads cancelled; a corrupt local `Registry.pol` moved aside and rebuilt; a wrong trusted root key removed so the client fetches it again; the client's policy reset; `ccmrepair.exe`. |
 | 3 · Reinstall the client | `ccmsetup /uninstall`; WMI salvaged if inconsistent; the client reinstalled with the device's site line. **`SMSCFG.INI` and the certificates are kept**, so the client keeps its identity and MECM record. Steep waits up to 15 minutes for it to register. |
@@ -342,7 +358,7 @@ For clients that don't work: no policy, not reporting, SMS Agent Host stopped or
 For devices where WMI doesn't answer, hangs or reports a damaged repository. The MECM client keeps its data in WMI, so a broken WMI means a broken client.
 
 | Level | Steps |
-|---|---|
+| --- | --- |
 | 0 · Diagnose | The WMI service; `winmgmt /verifyrepository`; the repository's size (over 1 GB usually means something keeps filling it); test queries on `root\cimv2` and `root\ccm`, 60 seconds each; WMI crashes in the last 14 days |
 | 1 · Restart WMI | Sets WMI back to Automatic if disabled, restarts it and the services that depend on it |
 | 3 · Salvage the repository | Only if the repository is inconsistent or `root\cimv2` doesn't answer. Backs it up, runs `winmgmt /salvagerepository`, and recompiles only the autorecover MOFs. |
@@ -356,7 +372,7 @@ For devices where WMI doesn't answer, hangs or reports a damaged repository. The
 For devices whose .NET Framework updates keep failing. Read the error on **Software update install failures** first: a missed restart only needs the install retried. **.NET Framework repair…** on that page opens the repair with the ticked devices.
 
 | Level | Steps |
-|---|---|
+| --- | --- |
 | 0 · Diagnose | The .NET Framework 4 version and whether 3.5 is installed; core files; a pending restart; .NET errors that stopped the MECM client in the last 14 days |
 | 1 · Run the .NET Framework Repair Tool | Runs Microsoft's [.NET Framework Repair Tool](https://support.microsoft.com/help/2698555) silently, even when level 0 finds nothing. It may need a restart. Its log goes to Steep's log folder. |
 
@@ -378,7 +394,7 @@ For devices whose software update scans fail, or report no scan or an old one. *
 - **The store:** `SoftwareDistribution`'s size, `DataStore.edb`, free space, a pending restart, the component store.
 
 | Level | Steps |
-|---|---|
+| --- | --- |
 | 1 · Services and a scan | Disabled services set back to their defaults, then a software update scan through the MECM client (up to 20 minutes). The scan always runs: a successful scan is the proof. |
 | 2 · Clear caches and scan again | A corrupt `Registry.pol` replaced; Windows Update's stuck downloads cancelled; its download cache cleared; another scan |
 | 3 · Reset Windows Update | `SoftwareDistribution` and `catroot2` **moved** aside; the WSUS client ID cleared (exported first); a full scan. Windows' update history in Settings starts empty; MECM keeps its own. |
@@ -393,14 +409,27 @@ Installs the MECM client with ccmsetup.exe, like MECM's client push. On a device
 
 **Where to start it:** the **Secure Client Push** tool page (type device names), or **Fix the ticked devices** on the *Computers without a MECM client* (install) and *Client version* (upgrade) pages.
 
-### One line per primary site
+### Sites and their command lines
 
-Each primary site has its own folder and ccmsetup properties (Configure → Client tools). **Discover from MECM** fills them in from the site's production client package and Client Push Installation Properties, adding `/mp:` when none is named.
+Each primary site has a folder with ccmsetup.exe and one or more saved ccmsetup command lines (Configure → Client tools → Secure Client Push). Only Steep Architects change them.
+
+- The **Site** drop-down picks the site you're working on, shown as its site code and the MECM connection's name (`CHQ - corp.contoso.com`). **All sites** shows every site of every hierarchy.
+- **Discover from MECM** fills in the folder from the site's production client package. A site with no command lines yet gets a **Standard** line from its Client Push Installation Properties, with `/mp:` added when none is named. Discovering again never changes saved command lines.
+- Each command line has a name, a domain (**Any domain** or one domain) and the ccmsetup arguments. Use a domain line when that domain's devices need different servers, such as a DMZ domain with its own management point and distribution point.
+- One line per site and domain can be the **Default**, just like the site's default Client Push properties in the MECM console.
+- Steep only checks that a line is one line of text and at most 2,000 characters. What goes in it is up to the Architect.
+
+Which line a device uses:
+
+| How the push starts | Line used |
+| --- | --- |
+| By an engineer | The engineer picks one of the site's lines for the device's domain or for any domain. The default for the device's domain is ticked first, else the any-domain default. |
+| Automatic Secure Client Push, or a repair that reinstalls the client | The default for the device's domain, else the site's any-domain default. With neither, the device is refused. |
 
 Which site a device uses:
 
 | The device | Site used |
-|---|---|
+| --- | --- |
 | Has an assigned site in MECM | That site (works in a CAS hierarchy too). |
 | Has no assigned site | **You choose** in the confirmation. Steep doesn't guess. |
 | Has records naming different sites | **Refused.** Fix discovery or boundaries first, or the client would keep switching sites. |
@@ -409,8 +438,9 @@ Fix pages have a **Site** drop-down when their devices span sites.
 
 ### Running it
 
-- The confirmation names the devices and shows the ccmsetup command line for each site.
-- You can change the command line for one run (for example to add `/forceinstall`). **Back to the site's line** undoes it. The change is audited and reaches the device only as ccmsetup's arguments.
+- The confirmation groups the devices by site and domain. Each group shows its command lines with radio buttons.
+- Nobody types a command line for a run. To push with something different, such as `/forceinstall`, an Architect saves it as another line first.
+- Steep checks the picked line again on the server. The audit records the line's name and text, and the line reaches the device only as ccmsetup's arguments.
 - Steep waits for ccmsetup to finish and reports its return code: 0 is success, 7 is success with a restart needed.
 
 ### Automatic Secure Client Push
@@ -418,9 +448,10 @@ Fix pages have a **Site** drop-down when their devices span sites.
 Installs the client on computers without one, in the OUs you choose, like MECM's automatic site-wide client push but with Steep's sign-in. An Architect sets it up on **Configure → Client tools → Automatic Secure Client Push**. It's off until then, and **Report only** (list, don't push) is on until the Architect turns it off.
 
 | Setting | Behaviour |
-|---|---|
+| --- | --- |
 | Which computers | Enabled AD computers with no MECM client, in the chosen OUs, used in the last 30 days, of a kind you ticked: **Workstations**, **Servers**, **Site system servers**, **Domain controllers**. Domain controllers and site systems each need their own tick. |
 | Which site | The computer's assigned site. Computers with none are skipped and listed under *Needs an engineer*. |
+| Which command line | The site's default for the computer's domain, else its any-domain default. With neither, the computer isn't pushed and the reason is shown. |
 | When | A pass every 30 minutes. Each pass checks which computers answer on TCP 445 (up to 500, longest-waiting first) and pushes to at most 20. |
 | After a push | No new push to that computer for 24 hours. A client showing up in the next collections marks it **Fixed**. |
 | Offline computers | Tried every pass for 7 days, then left for 30 days. |
@@ -444,7 +475,7 @@ Every tool that works on a device goes through the same steps, the way MECM's cl
 2. **Sign in.** Steep signs in to the device once for the whole run, with the device's LAPS password or a stored account, as a network sign-in (the mechanism `runas /netonly` uses). Every later step reuses that sign-in. A local account (the LAPS account) signs in with NTLM; a domain account with Kerberos where it can.
 3. **Arm the LAPS reset** (LAPS sign-ins only, with "Reset the LAPS password after every use" on): see [Resetting the LAPS password](#resetting-the-laps-password) below.
 4. **Copy.** Through the **ADMIN$** share, Steep copies its client agent (`SteepClientAgent.exe`, about 10 KB, built for .NET Framework 4.7.2, which every supported Windows has), the tool's PowerShell script, and any files the tool needs (ccmsetup.exe, the repair modules, Microsoft's .NET Framework Repair Tool) to `%windir%\Steep\Jobs\<id>`. Only administrators can write under `%windir%`.
-5. **Run.** Through the Service Control Manager (over SMB named pipes), Steep creates and starts the service `SteepClientAgent_<id>` ("Steep client agent (temporary)"), set to start on demand and to run as **LocalSystem**. The agent runs the script with Windows PowerShell 5.1, as SYSTEM, and stops. Anything an engineer typed (extra log paths, ccmsetup properties) reaches the script only as quoted text, never as code.
+5. **Run.** Through the Service Control Manager (over SMB named pipes), Steep creates and starts the service `SteepClientAgent_<id>` ("Steep client agent (temporary)"), set to start on demand and to run as **LocalSystem**. The agent runs the script with Windows PowerShell 5.1, as SYSTEM, and stops. Anything typed into Steep (extra log paths, an Architect's ccmsetup command line) reaches the script only as quoted text, never as code.
 6. **Bring back and clean up.** Steep waits for the script (each tool has its own time limit), copies back the result files the script wrote in its folder, then **deletes the service and the folder**.
 
 Each script also writes a line or two to `%windir%\Steep\Logs\ClientTools.log` on the device, which is kept (and collected by Gather logs). No WMI or other RPC ports are needed for any of this; WMI is used only for Read OS details' quick path.
@@ -467,7 +498,18 @@ Right after signing in with a LAPS password, before the tool does anything else:
 3. If Steep never writes `done.txt` (the device restarted, Steep stopped, the run hung), the task acts anyway once the time in `deadline.txt` passes: the tool's own time limit plus a margin.
 4. The task then stops and removes the services the run created and their programs and scripts (keeping any results a cut-off run left, for Steep to collect later), resets the LAPS password with `Reset-LapsPassword` (Windows LAPS stores the new one in AD at once; `Invoke-LapsPolicyProcessing` where that command isn't there), and removes its own files and the task.
 
-Nothing in the task or its files is secret. If the task can't be created, Steep cleans up and stops the run before the tool starts.
+Nothing in the task or its files is secret. If the task can't be created, Steep removes what it copied and the run goes on: the AD flag at the end still makes the device set a new password at its next LAPS cycle (within about an hour).
+
+### Checking the reset
+
+After the run, Steep confirms that the device set a new password. It never signs in again for this: a sign-in with LAPS would read the new password and start another reset.
+
+- Each check reads only the password's expiry time from AD (`msLAPS-PasswordExpirationTime`, not the password), with the LAPS read account, and checks whether the device answers on TCP 445.
+- The first check runs 2 minutes after Steep signs out (the task wakes every minute), and a second at 5 minutes if needed. Without `done.txt` the checks wait for the task's deadline. Without the task, they wait for the device's next LAPS cycle.
+- The reset is **confirmed** when the expiry in AD is later than the sign-out. Steep's own flag sets it to the sign-out time, and the new password's expiry is the policy's password age later.
+- If the device was offline, the report says so. The task resets the password when the device starts up again. **Check again** on the report checks AD again (Client Administrators and Architects).
+- The checks are kept with the run, so a restart of the Steep service doesn't lose them.
+- Legacy LAPS has no reset after use, so there's nothing to check.
 
 ### Read OS details (technical)
 

@@ -9,7 +9,7 @@ Settings → Web console, and `Steep.exe certificate` on the server, check the c
 By default, Steep uses the management point's certificate. It finds it the way MECM does: the certificate IIS has bound to the site's HTTPS client port (Site Properties → Ports, 443 by default), on the Default Web Site or a custom one, including host name (SNI) bindings. Settings → Web console shows where it looked. Until Steep has read MECM, or on a server that isn't a management point, it looks on port 443.
 
 | Your site | What to do |
-|---|---|
+| --- | --- |
 | **PKI (HTTPS), with the MP's certificate from your CA** | It usually works as it is. Check Settings shows no warnings. The most common problem is a missing Subject Alternative Name (SAN): MECM accepts the FQDN in the subject, browsers don't. |
 | **Enhanced HTTP** | The certificate on 443 is MECM's self-signed "SMS Role SSL Certificate", issued by **SMS Issuing**. MECM clients trust it; browsers don't, and it has no SAN. Get a certificate from your CA (below). |
 | **No IIS on the server** | Get a certificate from your CA and choose it in Steep. Until then, the console only opens on the server itself, at `http://localhost:8443`. |
@@ -22,7 +22,7 @@ By default, Steep uses the management point's certificate. It finds it the way M
 All of these must be true for Edge, Chrome or Firefox to open the console without a warning:
 
 | Requirement | Why |
-|---|---|
+| --- | --- |
 | **A SAN with every name people type**: the FQDN (`mecm01.corp.contoso.com`), plus the short name (`mecm01`) or any DNS alias they use | Browsers only check the SAN. They ignore the subject's common name. |
 | **Enhanced Key Usage includes Server Authentication** (1.3.6.1.5.5.7.3.1). The certificate console calls it "Intended Purposes"; templates call it "Application Policies". | Browsers only accept certificates issued for server authentication. |
 | **Issued by a CA the workstation trusts** | Domain members trust an enterprise CA automatically. Other computers need its root certificate in Trusted Root Certification Authorities. |
@@ -41,7 +41,7 @@ Your PKI team may already have one, often the template for MECM's HTTPS site sys
 Otherwise, in the Certification Authority console: **Certificate Templates** → **Manage** → right-click **Web Server** → **Duplicate Template**, and set:
 
 | Tab | Setting |
-|---|---|
+| --- | --- |
 | **Compatibility** | Whatever your CA and PKI team use. |
 | **General** | A name, such as **Steep Web Console**. Validity per your policy (1–2 years is common). |
 | **Request Handling** | Purpose: **Signature and encryption**. Leave **Allow private key to be exported** unticked. |
@@ -55,7 +55,7 @@ Then **Certificate Templates** → **New** → **Certificate Template to Issue**
 ### Subject Name: which option?
 
 | Option | SAN | Renewal |
-|---|---|---|
+| --- | --- | --- |
 | **Supply in the request** (Microsoft's ConfigMgr example) | You type the names, so you can add the short name and aliases. | Manual: request a new certificate before the old one expires. |
 | **Build from this Active Directory information**, with **DNS name** ticked | The server's FQDN only, so people must use the full name. | Automatic, with autoenrollment. |
 
@@ -71,7 +71,7 @@ On the Steep server:
 ## Using it in Steep
 
 | Option | How | Renewals |
-|---|---|---|
+| --- | --- | --- |
 | **Bind it to the management point's HTTPS port** | IIS Manager → the site MECM uses → Bindings → https → the new certificate. Keep Steep on **Use the IIS HTTPS certificate**. | Picked up within an hour. |
 | **Choose it in Steep only** | Settings → Web console → **A specific certificate**, and paste the thumbprint. IIS is left alone. | Enter the new thumbprint after every renewal. |
 | **Choose it when installing** | `.\Install-Steep.ps1 -AcceptLicenseTerms -CertificateThumbprint <thumbprint>`. Leaving the switch out on an upgrade keeps the earlier choice. | Run the installer again with the new thumbprint. |

@@ -5,7 +5,7 @@ Steep runs as a Windows service, ideally on the **MECM primary site server**. It
 ## Requirements
 
 | Requirement | Details |
-|---|---|
+| --- | --- |
 | Server | Windows Server 2016 or later, 64-bit. Recommended: the primary site server, which has the management point's certificate. |
 | Rights to install | Local Administrator on the server |
 | Disk | About 400 MB for the program. The database grows with devices and history: tens of MB on a small site, about 1.2–1.5 GB at 150,000 devices (see [scalability.md](scalability.md)). |
@@ -19,7 +19,7 @@ Steep runs as a Windows service, ideally on the **MECM primary site server**. It
 Steep downloads public reference data over HTTPS (443). Nothing about your environment is sent to Tea Powered Solutions.
 
 | Address | What Steep reads | When |
-|---|---|---|
+| --- | --- | --- |
 | `learn.microsoft.com` | Windows release information: versions, builds, end-of-support dates, hotpatch calendars | Always (required) |
 | `api.msrc.microsoft.com` | Microsoft's monthly security updates and the CVEs each fixes | Always (required) |
 | `services.nvd.nist.gov` | CVEs for the applications Steep tracks (a fixed list, the same for every customer) | Public vulnerability feeds on |
@@ -45,13 +45,13 @@ To turn off the version check: Configure → Settings, or `.\Steep.exe config se
 
 4. Open the address the installer prints, and sign in with your Windows account. Everyone accepts the license terms once, the first time they open Steep.
 5. On **Connection accounts**, add the accounts Steep will use.
-6. On **Connections**, add your MECM hierarchies, site databases and AD domains. **Find site database** locates the site database for you.
+6. On **Connections**, add your MECM hierarchies, site databases and AD domains. **Find site database** locates the site database for you. Give each hierarchy a name that says which one it is, such as `CHQ - corp.contoso.com`. Names of hierarchies, site databases and connection accounts can be changed later: Steep refers to each by a permanent ID, so nothing collected or set up is lost.
 7. Click **Collect now**, or wait for the first scheduled collection.
 
 ### Installer switches
 
 | Switch | What it does |
-|---|---|
+| --- | --- |
 | `-AcceptLicenseTerms` | **Required.** Without it, the installer shows where the terms are and changes nothing. |
 | `-CertificateThumbprint <thumbprint>` | The console's HTTPS certificate. By default, Steep uses the certificate IIS has bound for the management point. See [web-console-certificate.md](web-console-certificate.md). |
 | `-AllowedPrincipals 'CORP\MECM Admins'` | Users or groups made Steep Architects. The installing account is always added. MECM's Full Administrators and Infrastructure Administrators also become Steep Architects automatically, once Steep has read MECM (unless their MECM scopes are limited). |
@@ -80,6 +80,7 @@ To turn off the version check: Configure → Settings, or `.\Steep.exe config se
 Run `Install-Steep.ps1 -AcceptLicenseTerms` from the new package. It stops the service, replaces the program, upgrades the database and starts the service. Settings, accounts and history are kept.
 
 - If the license terms changed, accepting them here accepts them for everyone who accepted before. A major change asks everyone to accept again.
+- Before an upgrade changes the database, Steep copies it to `steep.db.before-upgrade-<date>-<time>.bak` in the data folder. steep.log names the copy. If an upgrade goes wrong, stop the service and put the copy back as `steep.db`. Delete old copies when you no longer need them: they hold the same data as `steep.db`.
 - If a release reads new site database views, its release notes say so. Re-run the new package's `Grant-SteepSiteDatabaseRead_<version>.sql` if you granted access to Steep's views only. Install-Steep.ps1 names the new views in red when you upgrade.
 
 ## Back up and restore
@@ -87,7 +88,7 @@ Run `Install-Steep.ps1 -AcceptLicenseTerms` from the new package. It stops the s
 Everything Steep keeps is in `C:\ProgramData\TeaPowered\Steep`. The program folder can always be reinstalled.
 
 | File | What it holds |
-|---|---|
+| --- | --- |
 | `steep.db` | Settings, connections, encrypted accounts and the NVD API key, collected data, trends, application decisions, and the audit log |
 | `license.lic` | The imported license |
 | `Logs\steep.log` (and older `steep*.lo_`) | The activity log. Useful for support, not needed to restore. |
@@ -137,7 +138,7 @@ Steep runs in trial mode until a license is imported (Configure → License, or 
 Users sign in with their Windows accounts. Steep gives each person **Steep roles** from MECM's **Administrative Users**, read every hour. Roles given to a group apply to its members, nested groups included.
 
 | MECM security role | Steep role | Can |
-|---|---|---|
+| --- | --- | --- |
 | Full Administrator, Infrastructure Administrator | Steep Architects | Everything, including Configure |
 | Application Administrator, Application Author, Application Deployment Manager, Operations Administrator | Steep Application Administrators | Application families and decisions; start collections |
 | Software Update Manager, Operations Administrator | Steep Windows Updates Administrators | Windows updates actions; start collections |
@@ -171,7 +172,7 @@ By default, Steep uses the certificate IIS has bound to the management point's H
 Settings → Web console, `Steep.exe certificate` and the installer all check the certificate and list what browsers will object to. The two common problems:
 
 | Problem | Fix |
-|---|---|
+| --- | --- |
 | **MECM's enhanced HTTP certificate** ("SMS Role SSL Certificate", issued by SMS Issuing). MECM clients trust it; browsers don't. | Request a web server certificate from your CA ([Microsoft's example](https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/network/example-deployment-of-pki-certificates#deploy-the-web-server-certificate-for-site-systems-that-run-iis)). Bind it in IIS, or choose it in Steep. |
 | **No Subject Alternative Name (SAN).** Browsers ignore the subject name. | Put the server's FQDN, and any short name people type, in the SAN. |
 
@@ -185,7 +186,7 @@ Details and certificate template settings: [web-console-certificate.md](web-cons
 - Add accounts on **Connection accounts** in the console. Passwords are encrypted for SYSTEM on this server. Moving Steep means entering them again.
 - Domain accounts (Windows authentication) and SQL Server logins both work.
 - **Best practice:** one dedicated, least-privilege account per connection. See [permissions.md](permissions.md).
-- **Source share:** both the read and write accounts need their own Share and NTFS entries. See [Source share accounts](permissions.md#source-share-accounts).
+- **Source shares:** add each content source share Steep may write to under Connections → Source shares (Architects). The read and write accounts need their own Share and NTFS entries. See [Source shares and their accounts](permissions.md#source-shares-and-their-accounts).
 
 !!! tip "Add a site database connection"
     Reading the site database is much faster than the SMS Provider, and some checks need it. Grant access with `Grant-SteepSiteDatabaseRead_<version>.sql` (in the package). See [permissions.md](permissions.md#site-database-account).

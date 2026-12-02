@@ -9,7 +9,7 @@ Microsoft, Microsoft Endpoint Configuration Manager (MECM), Configuration Manage
 ## Data sources
 
 | Source | Used for | Terms |
-|---|---|---|
+| --- | --- | --- |
 | [National Vulnerability Database (NVD), NIST](https://nvd.nist.gov/) | CVE details and CVSS scores for application vulnerabilities | This product uses the NVD API but is not endorsed or certified by the NVD. [NVD terms of use](https://nvd.nist.gov/developers/terms-of-use) |
 | [Known Exploited Vulnerabilities (KEV) catalog, CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Flagging CVEs known to be exploited | Distributed under CC0 1.0. Use does not imply endorsement by CISA or DHS. [KEV license](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt) |
 | [Exploit Prediction Scoring System (EPSS), FIRST](https://www.first.org/epss/) | Likelihood that a CVE is exploited in the next 30 days | EPSS scores courtesy of FIRST.org and the EPSS Special Interest Group. [FIRST services terms of use](https://www.first.org/about/policies/terms) |
@@ -23,7 +23,7 @@ Microsoft, Microsoft Endpoint Configuration Manager (MECM), Configuration Manage
 Steep is built on the following libraries. Each is used under its own license; the link goes to its source and license text.
 
 | Library | Copyright | License |
-|---|---|---|
+| --- | --- | --- |
 | [.NET, ASP.NET Core and Blazor](https://github.com/dotnet/aspnetcore) | © .NET Foundation and contributors | [MIT](https://github.com/dotnet/aspnetcore/blob/main/LICENSE.txt) |
 | [.NET runtime libraries (System.Management, System.DirectoryServices.Protocols and others)](https://github.com/dotnet/runtime) | © .NET Foundation and contributors | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) |
 | [Entity Framework Core and Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) | © .NET Foundation and contributors | [MIT](https://github.com/dotnet/efcore/blob/main/LICENSE.txt) |

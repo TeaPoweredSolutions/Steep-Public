@@ -7,7 +7,7 @@ Steep connects to MECM, SQL, Active Directory, file shares and devices with acco
 Each account gets the least privilege it needs. Together, they can make Steep powerful. Protect it like a site server.
 
 | Part of Steep | What it can do | How to limit it |
-|---|---|---|
+| --- | --- | --- |
 | The Steep service | Runs as SYSTEM on its server. Local administrators there control Steep and every account saved in it. | Limit who is a local administrator on the Steep server. |
 | The MECM write account | Operations Administrator can deploy applications and updates. Deploying software runs code as SYSTEM, so this is administrator access to every MECM client. | Leave the write account out if you only need reporting. Without it, Steep only reads MECM. |
 | Secure Client Access | Signs in to devices as a local administrator. | Grant LAPS read rights only on the OUs you need. |
@@ -16,12 +16,13 @@ Each account gets the least privilege it needs. Together, they can make Steep po
 ## Accounts at a glance
 
 | Account | Used for | Needs |
-|---|---|---|
+| --- | --- | --- |
 | MECM read account | Reading MECM through the SMS Provider | [Read account](#mecm-read-account) |
 | MECM write account (optional) | Every change Steep makes in MECM | [Write account](#mecm-write-account) |
 | Site database account | Reading the site database in SQL | [Site database account](#site-database-account) |
 | AD account | Reading computers and accounts from AD | Read access to the domain (Domain Users is enough) |
-| Source share accounts | Reading and writing application content | [Source share accounts](#source-share-accounts) |
+| Source read account | Reading MSIs in your applications' content: telling versions of the same application apart, Choose MSI and metering rule offers | [Source shares and their accounts](#source-shares-and-their-accounts) |
+| Source write account | Creating content folders and copying files: the MSI Auto-packager, Application Management and the ADR wizard's software update deployment packages | [Source shares and their accounts](#source-shares-and-their-accounts) |
 | LAPS read account | Reading (and decrypting) devices' Windows LAPS passwords, so client tools can sign in to them | [LAPS accounts](#client-tools-secure-client-access) |
 | LAPS reset account | Resetting a device's LAPS password after Steep uses it. Can be the same account as the read account. | [LAPS accounts](#client-tools-secure-client-access) |
 | Global local admin account (optional) | A domain account in the local Administrators group on all devices (or several accounts with different scopes), such as your existing MECM client push accounts. For devices where you don't, or can't, use LAPS. | [Client tools](#client-tools-secure-client-access) |
@@ -32,7 +33,7 @@ Each account gets the least privilege it needs. Together, they can make Steep po
 ## MECM read account
 
 | Requirement | Why |
-|---|---|
+| --- | --- |
 | MECM security role **Read-only Analyst** | Read access to MECM through the SMS Provider. |
 | Member of the local **SMS Admins** group on every SMS Provider server | Remote WMI access to `root\sms`. MECM usually adds administrative users itself, but it can lag. |
 | Member of the local **Distributed COM Users** group on every SMS Provider server | Remote DCOM access for accounts that aren't administrators. It may not be needed in every environment. |
@@ -54,7 +55,7 @@ Steep uses it for:
 - Approve, Unapprove, Block and Unblock
 
 | Requirement | Why |
-|---|---|
+| --- | --- |
 | MECM security role **Operations Administrator** | Every change Steep makes through the SMS Provider. Full Administrator also works but isn't needed. |
 | Member of the local **SMS Admins** and **Distributed COM Users** groups on every SMS Provider server | As for the read account. |
 | **Share: Read and Change** on the application content source share | The MSI Auto-packager copies installers there. Full Control isn't needed. |
@@ -74,62 +75,87 @@ Give the account one of:
 - **SELECT on the twenty views and one table Steep reads.** Most granular. A Steep version that reads a new view says so in its release notes.
 
 | View or table | What it holds | What Steep uses it for |
-|---|---|---|
-| `v_R_System` | Each device's discovery record: name, SID, domain, client flags, OS build and revision, last user | Devices and client health |
-| `v_GS_OPERATING_SYSTEM` | OS inventory: build, edition, workstation or server, language | OS classification on Patch compliance |
-| `v_GS_COMPUTER_SYSTEM` | Computer inventory: system type | Architecture (x64, ARM64, x86) |
+| --- | --- | --- |
+| `AutoClientUpgradeConfigs` (table) | The production client version | The "Client version below production client version" check |
+| `v_CIAssignment`, `v_CIAssignmentTargetedMachines` | Software update deployments and the devices they target | The Software update patching report |
 | `v_CombinedDeviceResources` | Client status: active, approved, blocked, last policy request, last hardware scan, online, version, health check, certificate, boundary groups | Client health checks and the device export |
-| `v_UserMachineRelationship` | Primary users | The device export |
-| `v_RA_System_SMSAssignedSites` | Each device's assigned site | Secure Client Push (optional: without it, the engineer picks the site) |
-| `v_GS_WORKSTATION_STATUS` | When hardware inventory was last processed | Reading installed software only for devices that changed |
-| `v_GS_INSTALLED_SOFTWARE` | Installed software: product code, name, publisher, version, uninstall string | Applications, product families, application vulnerabilities |
 | `v_GS_ADD_REMOVE_PROGRAMS`, `v_GS_ADD_REMOVE_PROGRAMS_64` | Add/Remove Programs, 32-bit and 64-bit | Same as installed software, plus the architecture |
-| `v_UpdateScanStatus` | Last software update scan time and error | Missing and failing update scan checks |
+| `v_GS_COMPUTER_SYSTEM` | Computer inventory: system type | Architecture (x64, ARM64, x86) |
+| `v_GS_INSTALLED_SOFTWARE` | Installed software: product code, name, publisher, version, uninstall string | Applications, product families, application vulnerabilities |
+| `v_GS_OPERATING_SYSTEM` | OS inventory: build, edition, workstation or server, language | OS classification on Patch compliance |
+| `v_GS_WORKSTATION_STATUS` | When hardware inventory was last processed | Reading installed software only for devices that changed |
+| `v_MeteredFiles`, `v_MeteredUser`, `v_MonthlyUsageSummary` | Software metering files, users and monthly usage | Software metering on the Applications pages |
+| `v_R_System` | Each device's discovery record: name, SID, domain, client flags, OS build and revision, last user | Devices and client health |
+| `v_RA_System_SMSAssignedSites` | Each device's assigned site | Secure Client Push (optional: without it, the engineer picks the site) |
+| `v_StateNames` | MECM's names for deployment and update states | The patching report shows states in words |
 | `v_UpdateComplianceStatus` | Failed software update installations | The "Failures reported on any software update installation" check |
 | `v_UpdateInfo` | Update titles and KB numbers | Naming failed updates; the .NET Framework update failures check |
+| `v_UpdateScanStatus` | Last software update scan time and error | Missing and failing update scan checks |
+| `v_UserMachineRelationship` | Primary users | The device export |
 | `vSMS_SUPSyncStatus` | Each software update point's catalog version, source and last sync | The Windows Update Agent repair |
-| `v_CIAssignment`, `v_CIAssignmentTargetedMachines` | Software update deployments and the devices they target | The Software update patching report |
-| `v_StateNames` | MECM's names for deployment and update states | The patching report shows states in words |
-| `v_MeteredFiles`, `v_MeteredUser`, `v_MonthlyUsageSummary` | Software metering files, users and monthly usage | Software metering on the Applications pages |
-| `AutoClientUpgradeConfigs` (table) | The production client version | The "Client version below production client version" check |
 
 Windows authentication (a stored domain account) and SQL Server logins both work.
 
-### Granting access: Grant-SteepSiteDatabaseRead_<version>.sql
+### Granting access: `Grant-SteepSiteDatabaseRead_<version>.sql`
 
 The script is in the Steep package, next to Install-Steep.ps1. Its name has the Steep version, for example `Grant-SteepSiteDatabaseRead_0.7.0.sql`. Use the one from the package of the version you run: each release grants the views that version reads.
 
 1. Open it in SQL Server Management Studio, connected to the site database's SQL Server as a sysadmin.
 2. Set the values at the top:
-    - the database name, for example `CM_ABC`
+    - the database name, for example `ConfigMgr_ABC`
     - the account, `DOMAIN\name`
     - `@OnlySteepViews`: 1 for the views only, 0 for db_datareader
-3. Run it.
+3. Run it as it is: `@WhatIf = 1` is a test run that changes nothing. Check the "Would run" lines in the Messages tab.
+4. Set `@WhatIf = 0` and run it again.
 
 It creates the login and database user if they're missing, grants the access, and lists what the account can read. For a SQL Server login, create the login first.
 
-### Removing access: Revoke-SteepSiteDatabaseRead_<version>.sql
+### Steep checks its own access
+
+Steep checks what its site database account can read, as that account. Checking your own permissions needs no SQL rights, and nothing is changed. It checks shortly after the service starts, every hour, when Connections is opened, and after a site database is added or changed.
+
+| Shown on Connections (Steep's access) | Meaning |
+| --- | --- |
+| **db_datareader** | The account reads every view, including views later versions add. |
+| **All views** | SELECT on every view this version reads. |
+| **Views missing** | The views it can't read are named. Run this version's grant script again. Until then, the checks that need them are left out or read through the SMS Provider. |
+| **Couldn't check** | Steep couldn't sign in to the database. The reason is shown. |
+
+- **Views missing** also puts an amber badge on Connections in the sidebar.
+- Each change is written to steep.log and once to the audit log (Connections area).
+- When you upgrade, Install-Steep.ps1 shows the last check in red, naming the views the new version reads that the account can't. It can't check SQL itself, so this is the check from before the upgrade. Steep checks again within a minute of starting.
+
+### Removing access: `Revoke-SteepSiteDatabaseRead_<version>.sql`
 
 Deleting the login in SSMS isn't enough. The database user stays behind with its permissions, and they come back if the login is created again. Use the script, as a sysadmin:
 
 | Setting | What it does |
-|---|---|
+| --- | --- |
 | `@RemoveEverything = 0` | Revokes only what the grant script gave. The user and login stay. |
 | `@RemoveEverything = 1` | Drops the database user, then the login. It keeps the login if it has a user in another database, holds a server role, or is the account running the script. |
 
 !!! warning
     Be very careful with `@RemoveEverything = 1` if the account is shared with other applications or people.
 
-**Test run:** both scripts have `@WhatIf`. With `@WhatIf = 1`, nothing changes and the Messages tab lists each statement. The grant script defaults to 0, the revoke script to 1.
+**Test run:** both scripts have `@WhatIf`. With `@WhatIf = 1`, nothing changes and the Messages tab lists each statement. Both scripts default to 1.
 
-## Source share accounts
+## Source shares and their accounts
 
-Connections → **Source share** sets the accounts Steep uses on content source shares. By default, each is the hierarchy's own read or write account. Either can be another stored account or the Steep service account.
+Connections → **Source shares** lists the content source shares Steep may create folders in. Only Steep Architects can change it.
+
+- Each share has a path, the MECM hierarchy it belongs to, and what it holds: applications and packages, software updates, or both.
+- Steep creates new content folders **only below a share listed for that hierarchy and that kind of content**: the MSI Auto-packager's and Application Management's application content, and the ADR wizard's new deployment packages. The wizards offer only those shares, and the server checks every folder again before it writes.
+- A share for applications has its own folder pattern, such as `$publisher\$name\$version`. The ADR wizard names its package folders itself, one per OS.
+- A new location needs an Architect to add the share first.
+
+Each share can set its own read and write account. A share that doesn't uses the **default accounts** on the same card. By default, those are each hierarchy's own read or write account. Any of them can be another stored account or the Steep service account.
 
 | Account | Used for | Needs |
-|---|---|---|
+| --- | --- | --- |
 | Read | Reading MSIs in application content, Choose MSI, metering rule offers | Read on the application content |
-| Write | Copying new content (MSI Auto-packager), creating ADR package folders | Share: Read and Change, NTFS: Modify |
+| Write | Copying new content (MSI Auto-packager, Application Management), creating ADR package folders | Share: Read and Change, NTFS: Modify |
+
+Content outside every Source share is read with the default read account.
 
 Accounts in use show "Source read" and "Source write" badges on Connection accounts, and can't be deleted.
 
@@ -149,7 +175,7 @@ Steep sees and changes MECM through its own accounts, not as the person using St
 Configure → Permissions shows MECM's administrative users and groups in three groups:
 
 | Group | Meaning | Actions |
-|---|---|---|
+| --- | --- | --- |
 | **Enabled in Steep** | They get at least one Steep role. | **Add role** gives another role. **Remove from Steep** takes all roles away. |
 | **Access not configured** | Found in MECM, but their roles aren't granted from MECM, or they were removed. | **Add role** or **Add to Steep**. |
 | **Scoped users** | MECM limits their scopes. | **Add to Steep** as Steep Readers only, after an acknowledgement. |
@@ -163,7 +189,7 @@ Configure → Permissions shows MECM's administrative users and groups in three 
 Steep checks every saved account in AD at start-up, every hour, and when you open Connection accounts. It reads the account with the AD connection's own account, never by signing in as it, so it can't add to the bad-password count.
 
 | Badge | Meaning |
-|---|---|
+| --- | --- |
 | Red | Locked out, disabled, expired, or password expired |
 | Amber | The account or password expires within 7 days |
 | OK | Fine. The tooltip shows when the password and account expire. |
@@ -177,6 +203,7 @@ A red account also shows an alert on Connection accounts and a red badge on Conf
 - Bound to Steep, so other software running as SYSTEM can't decrypt them.
 - Write-only: never shown, exported or logged.
 - Every change is audited.
+- An account can be renamed (Edit, with the password left blank). Connections keep using it: they refer to the account, not its name.
 - After moving Steep to another server, or changing its service account, enter the passwords again.
 - The data folder (`%ProgramData%\TeaPowered\Steep`) is limited to SYSTEM and Administrators.
 
@@ -191,7 +218,7 @@ Client tools sign in to devices with each device's Windows LAPS password, a stor
 ### Requirements
 
 | Requirement | Why |
-|---|---|
+| --- | --- |
 | The Steep server is in the devices' domain, or one they trust | Encrypted LAPS passwords can only be decrypted on a domain-joined server. |
 | TCP 445 (SMB) from the Steep server to each device | Steep copies files through ADMIN$ and starts a temporary service. Same as MECM's client push. |
 | TCP 135 and dynamic RPC (optional) | WMI, for Read OS details' quick path. Every tool works without it. |
@@ -202,7 +229,7 @@ Client tools sign in to devices with each device's Windows LAPS password, a stor
 LAPS accounts, ticked on Configure → Client tools:
 
 | Right | How to grant it |
-|---|---|
+| --- | --- |
 | Read the password | `Set-LapsADReadPasswordPermission` on the devices' OUs |
 | Reset the password | `Set-LapsADResetPasswordPermission` on the devices' OUs. It doesn't need to read the password. |
 | Decrypt (encrypted passwords) | Make the reading account an authorized password decryptor in the LAPS policy. It also needs "Access this computer from the network" on the Steep server (Domain Users have it by default). |
@@ -218,7 +245,7 @@ Also:
 Steep signs in to devices with a network logon, like MECM's client push. Settings that refuse network logons for local accounts block LAPS. Settings that refuse them for everyone block every account.
 
 | Setting | Effect | What to do |
-|---|---|---|
+| --- | --- | --- |
 | **Deny access to this computer from the network** with *Local account* (S-1-5-113) or *Local account and member of Administrators group* (S-1-5-114). Set by Microsoft's security baselines and CIS. | Blocks LAPS. | Use a stored domain account, or exempt the LAPS account if your policy allows. |
 | **The LAPS-managed account is disabled**, for example the built-in Administrator by a baseline | LAPS still changes its password, but nobody can sign in with it. | Have LAPS manage an enabled account. |
 | **Remote UAC for local accounts** (`LocalAccountTokenFilterPolicy`; "Apply UAC restrictions to local accounts on network logons") | Local administrators other than the built-in Administrator get "access denied". | Your security team's decision. Domain accounts aren't affected. |

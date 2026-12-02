@@ -8,7 +8,7 @@ Steep handles two kinds of passwords:
 ## Connection accounts
 
 | Protection | How |
-|---|---|
+| --- | --- |
 | Encrypted for this server only | Windows DPAPI, for the Steep service account (SYSTEM). Only SYSTEM on the Steep server can decrypt them. A copied database is useless elsewhere. |
 | Bound to Steep | DPAPI's additional entropy, so other software running as SYSTEM can't decrypt them by accident. |
 | Locked-down storage | Kept in `steep.db` in `C:\ProgramData\TeaPowered\Steep`, a folder limited to SYSTEM and Administrators. |
@@ -54,7 +54,9 @@ With **Reset the LAPS password after every use** (on by default):
 !!! info
     A password Steep used stops working within a few minutes. If the device can't reach a domain controller then, it sets a new password at its next LAPS cycle, as flagged in step 2.
 
-How the task works: [Resetting the LAPS password](client-tools.md#resetting-the-laps-password).
+Steep then confirms the reset from AD without signing in again: it reads only the password's expiry time, never the password, and shows the result on the run's report and in the History.
+
+How the task works: [Resetting the LAPS password](client-tools.md#resetting-the-laps-password). How Steep checks it: [Checking the reset](client-tools.md#checking-the-reset).
 
 ### Audited
 

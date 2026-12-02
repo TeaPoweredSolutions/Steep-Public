@@ -9,7 +9,7 @@ Sizes are measured on lab databases and on 100,000 generated rows per table, the
 Assuming 150 installed products per device, 20 tracked applications per device, and one flag a month per device kept 730 days. "With metering" adds 20 metered files, half used on each device, every month.
 
 | Devices | Database | With metering |
-|---|---|---|
+| --- | --- | --- |
 | 10,000 | **~0.1 GB** | **~0.12 GB** |
 | 50,000 | **~0.43 GB** | **~0.53 GB** |
 | 150,000 | **~1.2 GB** | **~1.5 GB** |
@@ -29,7 +29,7 @@ Allow about **twice the database size** free:
 ### What takes the space
 
 | Data | Size | Grows with |
-|---|---|---|
+| --- | --- | --- |
 | MECM device record | ~1.4 KB | Devices |
 | AD computer record | ~710 bytes | AD computers |
 | Installed software (product numbers per device, packed) | ~2.7 bytes per entry: ~410 bytes per device | Devices × products |
@@ -53,7 +53,7 @@ Per table: [data-schema.md](data-schema.md#sizes).
 ## Memory and time
 
 | Devices | Memory (peak) | Dashboards after a collection | Applications page |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 10,000 | **~250 MB** | ~1–3 s | ~1 s |
 | 50,000 | **~700 MB** | ~5–10 s | ~3 s |
 | 150,000 | **~1.5–2 GB** | ~15–30 s | ~5–10 s |
@@ -68,7 +68,7 @@ Per table: [data-schema.md](data-schema.md#sizes).
 ## Collections
 
 | Collector | 10,000 devices | 150,000 devices | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AD computers, changes only (hourly) | Seconds | Seconds | Only changed computers |
 | AD computers, full read (daily) | ~2–5 s | ~20–60 s | LDAP paging |
 | MECM installed software, first read | ~10–30 s | ~2–5 min | ~22.5 million rows at 150,000 devices |

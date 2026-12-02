@@ -20,7 +20,7 @@ Patch compliance, Update deployment, Client health and OOB alerts all export the
 Example: CLIENT1, a Windows 11 client.
 
 | Column | Example (CLIENT1) | Comes from |
-|---|---|---|
+| --- | --- | --- |
 | Device | CLIENT1 | MECM / AD |
 | Domain | corp.contoso.com | AD / MECM |
 | Needs attention | Yes | Steep |
@@ -92,7 +92,7 @@ Steep keeps each device's hardware and account identifiers in order to follow sy
 Example: CM1, the Primary site server in Microsoft's MECM Hydration Kit lab.
 
 | Identifier | Example (CM1) | Comes from |
-|---|---|---|
+| --- | --- | --- |
 | SMBIOS GUID | 7982D194-B90C-4140-BE29-0AB6F2442F00 | MECM (SMS_R_System.SMBIOSGUID / v_R_System.SMBIOS_GUID0) |
 | MECM client ID | GUID:3E816EA1-CC21-4E03-9502-50339425240C | MECM (SMSUniqueIdentifier / SMS_Unique_Identifier0) |
 | Hardware ID | 2:549D1FA0E96F89FF571E0C2ABDF3926F59647F30 | MECM (HardwareID / Hardware_ID0) |
@@ -106,7 +106,7 @@ The Applications page exports one row per installed product per device: all of t
 Example: 7-Zip on CLIENT1, installed from Software Center.
 
 | Column | Example (CLIENT1) | Comes from |
-|---|---|---|
+| --- | --- | --- |
 | Device | CLIENT1 | MECM |
 | Domain | corp.contoso.com | AD / MECM |
 | Family | 7-Zip 26.04 (x64 edition) | Steep (MSIs sharing an UpgradeCode) |
@@ -134,7 +134,7 @@ Example: 7-Zip on CLIENT1, installed from Software Center.
 Configure → Telemetry (Steep Architects only) builds an anonymous zip you can choose to email to Tea Powered Solutions. Nothing is sent automatically.
 
 | The zip contains | The zip never contains |
-|---|---|
+| --- | --- |
 | A manifest, and the catalog of what each counter and action means | Names of devices, applications, hierarchies or domains |
 | Daily trend counts, and how much they changed | Versions, OS builds or revisions |
 | If you tick them: action-log records (what Steep did and the fixes it surfaced) | CVE IDs |
